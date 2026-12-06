@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: sample-api のテスト用の資源。結合テストが使う DynamoDB のテーブル。
+Description: "sample-api test resources: the DynamoDB table used by the integration tests"
 Resources:
   TestTable:
     Type: AWS::DynamoDB::Table
