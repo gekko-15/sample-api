@@ -1,0 +1,3 @@
+# gekko のパイプラインが起動するコマンド。中身は scripts/ と infra/ にある。
+# AI 向けの指示は CLAUDE.md にある。
+test: scripts/test.sh   # 型の検査、単体テスト、テスト用のテーブルに対する結合テスト
