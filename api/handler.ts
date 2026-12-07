@@ -8,8 +8,10 @@ type Result = { statusCode: number; headers: Record<string, string>; body: strin
 const json = (statusCode: number, body: unknown): Result =>
   ({ statusCode, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
-export function makeHandler(store: LoanStore, clock: () => Date = () => new Date()) {
+export function makeHandler(store: LoanStore, clock: () => Date = () => new Date(), commit = 'unknown') {
   return async (event: Event): Promise<Result> => {
+    // 動いているコミット。gekko の running_version と、リリースの確かめが読む
+    if (event.routeKey === 'GET /version') return json(200, { commit });
     const itemId = event.pathParameters?.itemId;
     if (!itemId) return json(400, { error: 'itemId がない' });
     const body = event.body ? JSON.parse(event.body) : {};
@@ -47,6 +49,6 @@ export function makeHandler(store: LoanStore, clock: () => Date = () => new Date
 
 let cached: ReturnType<typeof makeHandler> | undefined;
 export const handler = (event: Event) => {
-  cached ??= makeHandler(dynamoStore({ tableName: process.env.TABLE_NAME ?? '' }));
+  cached ??= makeHandler(dynamoStore({ tableName: process.env.TABLE_NAME ?? '' }), undefined, process.env.GIT_COMMIT);
   return cached(event);
 };

@@ -16,3 +16,10 @@ test('貸して、延長して、返す', async () => {
   assert.equal((await call(h, 'DELETE /items/{itemId}/loan')).statusCode, 204);
   assert.equal((await call(h, 'GET /items/{itemId}/loan')).statusCode, 404);
 });
+
+test('GET /version は、デプロイしたコミットを返す', async () => {
+  const h = makeHandler(memoryStore(), clock, 'c0ffee');
+  const r = await h({ routeKey: 'GET /version' });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(JSON.parse(r.body), { commit: 'c0ffee' });
+});

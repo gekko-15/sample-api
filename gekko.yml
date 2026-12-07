@@ -1,3 +1,16 @@
 # gekko のパイプラインが起動するコマンド。中身は scripts/ と infra/ にある。
 # AI 向けの指示は CLAUDE.md にある。
-test: scripts/test.sh   # 型の検査、単体テスト、テスト用のテーブルに対する結合テスト
+version: 1
+test:
+  command: scripts/test.sh   # 型の検査、単体テスト、テスト用のテーブルに対する結合テスト
+  tools:                     # 作業の中のテストでは、出発のコミットのものを使う
+    - scripts/
+    - package.json
+    - package-lock.json
+    - tsconfig.json
+deploy:
+  command: scripts/deploy.sh
+verify:
+  command: scripts/smoke.sh  # 動いているコミットと、貸して返す流れ
+running_version:
+  command: scripts/running-version.sh
