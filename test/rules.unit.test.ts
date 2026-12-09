@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lend, extend, isOverdue, RuleError, MAX_DAYS } from '../api/rules.ts';
+import { lend, extend, isOverdue, RuleError, MAX_DAYS, MAX_EXTEND_DAYS } from '../api/rules.ts';
 
 const now = new Date('2026-12-01T00:00:00Z');
 
@@ -10,10 +10,19 @@ test('貸し出しの期限は、日数の後になる', () => {
   assert.equal(loan.extended, false);
 });
 
-test('貸し出しは 7 日まで', () => {
+test('貸し出しは 14 日まで', () => {
+  assert.equal(MAX_DAYS, 14);
+  assert.doesNotThrow(() => lend('cam-1', 'alice', now, 14));
+  assert.throws(() => lend('cam-1', 'alice', now, 15), RuleError);
   assert.doesNotThrow(() => lend('cam-1', 'alice', now, MAX_DAYS));
   assert.throws(() => lend('cam-1', 'alice', now, MAX_DAYS + 1), RuleError);
   assert.throws(() => lend('cam-1', 'alice', now, 0), RuleError);
+});
+
+test('延長は 1 回 7 日まで', () => {
+  const loan = lend('cam-1', 'alice', now, 3);
+  assert.doesNotThrow(() => extend(loan, now, MAX_EXTEND_DAYS));
+  assert.throws(() => extend(loan, now, MAX_EXTEND_DAYS + 1), RuleError);
 });
 
 test('借りる人がいなければ貸さない', () => {
